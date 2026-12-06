@@ -1,108 +1,136 @@
-# Undangan Pernikahan Vintage Botanical — Versi 2
+# Undangan Ngunduh Mantu — Dhani & Apni
 
-Website undangan digital responsif dengan HTML, CSS, dan JavaScript murni. Tidak memerlukan Node.js, npm, React, maupun proses build sehingga dapat dikerjakan langsung melalui Termux Android.
+Website undangan digital statis berbasis HTML, CSS, dan JavaScript murni. Tidak membutuhkan Node.js, npm, React, atau proses build. Project dapat diedit langsung dari Android/Termux dan diterbitkan melalui GitHub Pages.
 
-## Fitur versi 2
+## Data acara yang sudah diatur
 
-- Amplop 3D dengan animasi flap terbuka, surat terangkat, dan segel lilin menghilang.
-- Kelopak bunga animasi ketika undangan dibuka.
-- Personalisasi nama tamu melalui tautan `?to=Nama%20Tamu`.
-- Efek elemen muncul saat halaman digulir.
-- Countdown dan kalender otomatis dari tanggal pada konfigurasi.
-- Tombol unduh kalender `.ics` untuk Google Calendar / Apple Calendar.
-- Detail akad, resepsi, lokasi, timeline, dresscode, live streaming, dan wedding gift.
-- RSVP yang menyiapkan pesan WhatsApp.
-- Flipbook foto 3D dengan tombol sebelumnya/berikutnya dan dukungan swipe di ponsel.
-- Galeri foto dengan lightbox.
-- Salin nomor rekening.
-- Musik latar opsional dengan tombol play/pause.
-- Pengaturan aksesibilitas dasar dan dukungan `prefers-reduced-motion`.
+- Mempelai pria: Muhamad Ramadhani
+- Mempelai wanita: Siti Nur Apni Optapia
+- Acara: Ngunduh Mantu
+- Tanggal: Kamis, 31 Desember 2026
+- Waktu: 09.00 WIB – Selesai
+- Lokasi: Kediaman Mempelai Pria
+- Alamat: Jl. Jendral Sudirman Gg. Dadali 5 No. 102, Cimahi Atas, Kel. Tanjung Aman (belakang Pemda)
 
-## Menjalankan di Termux (Android)
+## Fitur
 
-1. Download dan ekstrak `undangan-vintage-v2-termux.zip`.
-2. Buka Termux, lalu jalankan:
+- Sampul dan amplop 3D yang terbuka saat tombol undangan ditekan.
+- Animasi kelopak bunga, transisi, dan elemen yang muncul ketika digulir.
+- Nama tamu dari parameter URL `?to=Nama%20Tamu`.
+- Countdown otomatis ke waktu acara.
+- Kalender bulanan otomatis dan tombol unduh kalender `.ics`.
+- Detail Ngunduh Mantu dan tombol lokasi Google Maps.
+- Timeline acara yang disesuaikan untuk satu acara Ngunduh Mantu.
+- RSVP dan ucapan yang disiapkan untuk dikirim melalui WhatsApp.
+- Penyimpanan RSVP/ucapan terpusat via Supabase (opsional).
+- Flipbook foto 3D, galeri foto, dan lightbox.
+- Tombol play/pause musik latar; musik mulai setelah pengunjung menekan tombol Buka Undangan.
+- Wedding gift/rekening, dresscode, dan live streaming otomatis disembunyikan sampai datanya diisi.
+- Tampilan responsif untuk HP dan desktop serta dukungan reduced motion.
 
-   ```bash
-   termux-setup-storage
-   pkg update -y
-   pkg install python unzip -y
-   cd ~/storage/downloads
-   unzip undangan-vintage-v2-termux.zip
-   cd undangan-vintage
-   python -m http.server 8080
-   ```
+## File yang paling penting untuk diedit
 
-3. Buka Chrome dan akses `http://127.0.0.1:8080`.
-4. Untuk menghentikan server, tekan `CTRL + C` di Termux.
+### 1. `config.js` — data utama
 
-Jika ZIP diekstrak dengan aplikasi file manager ke folder lain, masuk ke folder project tersebut dari Termux sebelum menjalankan perintah server.
-
-## Mengganti data acara
-
-Buka `script.js` dan ubah objek `WEDDING` di bagian paling atas:
+Ini file yang paling sering perlu kamu edit. Buka `config.js`, lalu ubah nilai berikut:
 
 ```javascript
-const WEDDING = {
-  groom: 'Nama lengkap mempelai pria',
-  bride: 'Nama lengkap mempelai wanita',
-  displayNames: 'Nama Pria & Nama Wanita',
-  date: '2027-09-22T08:00:00+07:00',
-  whatsapp: '6281234567890',
-  mapsAkad: 'https://maps.google.com/?q=lokasi-acara',
-  bank1: '1234567890',
-  bank2: '9876543210'
+window.WEDDING_CONFIG = {
+  groom: 'Muhamad Ramadhani',
+  bride: 'Siti Nur Apni Optapia',
+  displayNames: 'Dhani & Apni',
+  eventName: 'Ngunduh Mantu',
+  date: '2026-12-31T09:00:00+07:00',
+  timeLabel: '09.00 WIB – Selesai',
+  venueName: 'Kediaman Mempelai Pria',
+  address: 'Alamat lengkap acara',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alamat',
+  whatsapp: '628xxxxxxxxxx'
 };
 ```
 
-Ganti teks contoh yang terlihat di `index.html`, terutama nama orang tua, tanggal, alamat, jadwal, link Maps/live streaming, nomor rekening, dan nama pemilik rekening. Nilai yang ditampilkan di HTML tetap perlu diperbarui secara manual.
+Nomor WhatsApp harus memakai format internasional tanpa tanda `+`, contoh bentuknya `62812...`. Nomor belum diisi pada versi ini karena belum diberikan.
 
-## Mengganti foto dan musik
+`calendarDurationHours` adalah perkiraan lama acara yang dipakai hanya untuk file kalender `.ics`; ubah bila keluarga sudah menentukan durasi.
 
-- Foto utama/profil/galeri: ganti URL `images.unsplash.com` di `index.html` dengan foto yang Anda miliki atau foto lokal di folder `assets`.
-- Foto flipbook: ganti URL pada array `albumPhotos` di `script.js`.
-- Musik: simpan MP3 yang Anda punya di `assets/music.mp3`. Browser mewajibkan interaksi pengguna sebelum musik dapat diputar.
-- Jangan gunakan foto atau musik tanpa izin pemiliknya.
+### 2. Foto
 
-## Menghubungkan RSVP ke Supabase (opsional)
+Foto utama, foto mempelai, dan enam foto galeri sementara menggunakan gambar contoh dari Unsplash. Sebelum undangan dibagikan ke tamu, ganti URL foto di `index.html` dan daftar `photos` di `config.js` dengan foto yang sudah mendapat izin dari pasangan.
 
-Tanpa konfigurasi, RSVP akan membuka WhatsApp dan ucapan hanya disimpan di browser pengunjung. Untuk menyimpan RSVP dan ucapan secara online:
+Untuk memakai foto lokal, simpan misalnya ke `assets/pria.jpg`, `assets/wanita.jpg`, dan `assets/galeri-1.jpg`, lalu ubah `src` gambar menjadi path tersebut.
 
-1. Buat project di Supabase.
-2. Buka **SQL Editor**, lalu jalankan isi file `supabase/schema.sql`.
-3. Buka **Project Settings → API** dan salin Project URL serta `anon` / publishable key. Jangan salin `service_role` key.
-4. Isi dua nilai berikut di bagian atas `script.js`:
+### 3. Musik
 
-   ```javascript
-   const SUPABASE = {
-     url: 'https://PROJECT-ID.supabase.co',
-     anonKey: 'ANON_PUBLIC_KEY'
-   };
-   ```
+Folder `assets/music.mp3` sudah berisi audio yang dipisahkan dari video referensi yang kamu unggah. File itu dipasang sebagai musik latar dan dapat diputar/jeda melalui tombol musik. Putar musik hanya setelah pengunjung menekan **Buka Undangan** karena browser membatasi autoplay tanpa interaksi.
 
-5. Publikasikan ulang website dan uji RSVP. Data kehadiran masuk ke tabel `wedding_rsvps` (tidak dapat dibaca publik); ucapan tampil dari tabel `wedding_wishes`.
+Pastikan kamu dan pasangan mempunyai izin untuk menggunakan audio tersebut pada undangan publik. Untuk menggantinya, timpa `assets/music.mp3` dengan MP3 yang boleh digunakan, atau ubah `musicFile` di `config.js` ke path file audio lain.
 
-Supabase bersifat opsional. Bila URL/key tidak diisi, website tetap berjalan dengan WhatsApp dan penyimpanan ucapan lokal. Jangan pernah menaruh `service_role` key pada website publik.
+### 4. Teks, cerita, dan desain
 
-## Membuat tautan tamu personal
+- `index.html`: teks Love Story, doa, ucapan, timeline, label, dan struktur bagian undangan.
+- `styles.css`: warna, font, ukuran, jarak, animasi, dan tata letak.
+- `script.js`: fungsi interaktif. Sebaiknya tidak perlu diedit untuk perubahan data biasa.
 
-Tambahkan nama tamu di belakang parameter `to`:
+### 5. WhatsApp, rekening, dresscode, live streaming
 
-`https://alamat-undangan-kamu.com/?to=Bapak%20Andi%20dan%20Keluarga`
+- Isi `whatsapp` di `config.js` agar tombol RSVP dapat membuka WhatsApp tujuan.
+- Isi `bank1` dan/atau `bank2` jika ingin menampilkan rekening. Bagian Wedding Gift disembunyikan jika nomor belum ada.
+- Isi `dressCode` jika ada aturan pakaian. Bagian dresscode disembunyikan jika kosong.
+- Isi `liveStreamingUrl` jika ada tautan siaran langsung. Bagian live streaming disembunyikan jika kosong.
+- Isi `groomParents` dan `brideParents` untuk menampilkan nama orang tua.
 
-## Hosting gratis
+### 6. Supabase (opsional)
 
-Project ini dapat diunggah ke GitHub Pages, Netlify, atau Cloudflare Pages. Unggah isi folder project, termasuk `assets`, tanpa menjalankan proses build. Gunakan HTTPS agar clipboard dan beberapa fitur browser bekerja lebih konsisten.
+Untuk menyimpan RSVP/ucapan secara online:
 
-## Checklist sebelum dibagikan
+1. Buat project Supabase.
+2. Buka SQL Editor dan jalankan `supabase/schema.sql`.
+3. Isi `supabase.url` dan `supabase.anonKey` di `config.js` dengan Project URL dan anon/publishable key.
+4. Jangan pernah memasukkan `service_role` key ke file website publik.
 
-- [ ] Ganti nama mempelai dan orang tua.
-- [ ] Ganti tanggal serta jam acara.
-- [ ] Isi alamat dan link Google Maps yang benar.
-- [ ] Isi nomor WhatsApp RSVP dengan format `62...`.
-- [ ] Ganti foto contoh dengan foto sendiri.
-- [ ] Isi nomor rekening dan nama pemilik yang benar.
-- [ ] Isi tautan live streaming bila digunakan.
-- [ ] Tambahkan musik sendiri bila diperlukan.
-- [ ] Uji RSVP, tombol salin rekening, kalender, dan tampilan ponsel.
-- [ ] Periksa kembali semua data sebelum tautan disebarkan.
+Tanpa Supabase, RSVP masih dapat membuka WhatsApp. Ucapan hanya disimpan secara lokal di browser pengunjung, bukan dibagikan kepada semua orang.
+
+## Menjalankan secara lokal di Termux
+
+Masuk ke folder project, lalu jalankan:
+
+```bash
+pkg install python -y
+python -m http.server 8080
+```
+
+Buka browser HP dan akses `http://127.0.0.1:8080`.
+
+## Memperbarui website di GitHub Pages
+
+Setelah kamu mengganti file project di folder repository Termux:
+
+```bash
+git status
+git add .
+git commit -m "Update undangan Dhani dan Apni"
+git push
+```
+
+GitHub Pages akan memperbarui website pada alamat yang sama setelah proses deployment selesai.
+
+## Tautan nama tamu
+
+Format:
+
+`https://syar2007.github.io/Undangan-pernikahan-/?to=Nama%20Tamu`
+
+Contoh:
+
+`https://syar2007.github.io/Undangan-pernikahan-/?to=Bapak%20Andi%20dan%20Keluarga`
+
+## Checklist sebelum tautan disebarkan
+
+- [ ] Pastikan ejaan nama kedua mempelai.
+- [ ] Pastikan tanggal, jam, dan alamat.
+- [ ] Isi nomor WhatsApp RSVP.
+- [ ] Ganti semua foto contoh dengan foto yang disetujui pasangan.
+- [ ] Pastikan penggunaan musik memiliki izin yang sesuai.
+- [ ] Isi nama orang tua, rekening, dresscode, dan live streaming bila diperlukan.
+- [ ] Uji link peta, musik, countdown, kalender, RSVP, galeri, dan tampilan HP.
+- [ ] Jangan letakkan password, `service_role` key, atau data rahasia di repository publik.

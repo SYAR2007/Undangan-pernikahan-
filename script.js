@@ -1,24 +1,6 @@
-/* =========================================================
-   PENGATURAN UNDANGAN
-   Ganti data contoh di bagian ini sebelum undangan dibagikan.
-   ========================================================= */
-const WEDDING = {
-  groom: 'Dimas Raditya, S.T.',
-  bride: 'Clarissa Anindya, S.E.',
-  displayNames: 'Dimas & Anin',
-  date: '2027-09-22T08:00:00+07:00',
-  whatsapp: '6281234567890', // Format internasional tanpa tanda +
-  mapsAkad: 'https://www.google.com/maps/search/?api=1&query=Masjid+Agung+Al-Barokah+Lampung',
-  bank1: '1234567890',
-  bank2: '9876543210'
-};
-
-// Opsional: isi URL project dan anon/public key Supabase agar RSVP & ucapan
-// tersimpan terpusat. JANGAN PERNAH memakai service_role key di website publik.
-const SUPABASE = {
-  url: '',
-  anonKey: ''
-};
+/* Data utama berada di config.js supaya mudah diedit tanpa menyentuh kode. */
+const WEDDING = window.WEDDING_CONFIG || {};
+const SUPABASE = WEDDING.supabase || { url: '', anonKey: '' };
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -29,15 +11,127 @@ const toast = $('#toast');
 let toastTimer;
 let isOpening = false;
 
-// Data foto contoh. Ganti URL dengan foto milik sendiri sebelum publikasi.
-const albumPhotos = [
-  { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85', alt: 'Momen pernikahan bernuansa hangat' },
-  { src: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=900&q=85', alt: 'Dekorasi pernikahan dengan bunga' },
-  { src: 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=900&q=85', alt: 'Detail momen pernikahan' },
-  { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85', alt: 'Pasangan di hari istimewa' },
-  { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85', alt: 'Suasana perayaan pernikahan' },
-  { src: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=85', alt: 'Potret pasangan pengantin' }
-];
+function formatWeddingDate(dateString, options = {}) {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    ...options
+  }).format(date);
+}
+
+function setCoupleTitle(element, groom, bride) {
+  if (!element) return;
+  element.replaceChildren(
+    document.createTextNode(`${groom} `),
+    Object.assign(document.createElement('span'), { textContent: '&' }),
+    document.createTextNode(` ${bride}`)
+  );
+}
+
+function applyWeddingConfig() {
+  const fullTitle = `Undangan ${WEDDING.eventName || 'Pernikahan'} | ${WEDDING.displayNames || ''}`;
+  document.title = fullTitle;
+  const ogTitle = $('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute('content', fullTitle);
+
+  const groom = WEDDING.groom || 'Nama Mempelai Pria';
+  const bride = WEDDING.bride || 'Nama Mempelai Wanita';
+  const displayNames = WEDDING.displayNames || `${groom} & ${bride}`;
+  const initials = `${groom.trim().charAt(0)}&${bride.trim().charAt(0)}`;
+  const date = new Date(WEDDING.date);
+  const dateLabel = formatWeddingDate(WEDDING.date).toLocaleUpperCase('id-ID');
+  const shortDate = Number.isNaN(date.getTime()) ? '' : `${String(date.getDate()).padStart(2, '0')} · ${String(date.getMonth() + 1).padStart(2, '0')} · ${date.getFullYear()}`;
+
+  $('.cover-monogram').innerHTML = `${initials.charAt(0)} <span>&</span> ${initials.charAt(2)}`;
+  $('.envelope-card strong').textContent = displayNames;
+  $('.envelope-card em').textContent = shortDate;
+  $('.wax-seal').innerHTML = `${initials.charAt(0)}<span>&</span>${initials.charAt(2)}`;
+  const shortParts = displayNames.split('&');
+  setCoupleTitle($('.couple-title'), shortParts[0].trim(), shortParts.slice(1).join('&').trim() || bride);
+  $('.date-line').textContent = dateLabel;
+  const personCards = $$('.person-card');
+  if (personCards[0]) $('h3', personCards[0]).textContent = groom;
+  if (personCards[1]) $('h3', personCards[1]).textContent = bride;
+  const parentValues = [WEDDING.groomParents || '', WEDDING.brideParents || ''];
+  const socialValues = [WEDDING.groomSocial || '', WEDDING.brideSocial || ''];
+  personCards.forEach((card, index) => {
+    const parentLine = $('.parent-name', card);
+    if (parentLine) {
+      parentLine.textContent = parentValues[index];
+      parentLine.hidden = !parentValues[index];
+      const parentIntro = parentLine.previousElementSibling;
+      if (parentIntro) parentIntro.hidden = !parentValues[index];
+    }
+    const social = $('.social-handle', card);
+    if (social) {
+      social.textContent = socialValues[index];
+      social.hidden = !socialValues[index];
+    }
+  });
+
+  const monogram = `${initials.charAt(0)} <span>&</span> ${initials.charAt(2)}`;
+  $('.closing-monogram').innerHTML = monogram;
+  $('.closing-names').textContent = displayNames;
+  $('#albumCoverDesign small').textContent = displayNames;
+
+  const eventCard = $('.event-card');
+  if (eventCard) {
+    $('h3', eventCard).textContent = WEDDING.eventName || 'Acara';
+    $('.event-date', eventCard).textContent = dateLabel;
+    $('.event-time', eventCard).textContent = WEDDING.timeLabel || 'Waktu menyusul';
+    $('.event-place', eventCard).textContent = WEDDING.venueName || 'Lokasi acara';
+    $('.event-address', eventCard).textContent = WEDDING.address || 'Alamat menyusul';
+    const mapLink = $('a', eventCard);
+    if (mapLink) mapLink.href = WEDDING.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(WEDDING.address || '')}`;
+  }
+
+  const dressCodeBlock = $('#dresscodeBlock');
+  if (dressCodeBlock) {
+    if (WEDDING.dressCode) $('.tiny-note', dressCodeBlock).textContent = WEDDING.dressCode;
+    else dressCodeBlock.hidden = true;
+  }
+  const streamingBlock = $('.streaming-block');
+  if (streamingBlock) {
+    if (WEDDING.liveStreamingUrl) $('a', streamingBlock).href = WEDDING.liveStreamingUrl;
+    else streamingBlock.hidden = true;
+  }
+  const informationSection = $('.information-section');
+  if (informationSection && !informationSection.querySelector('.info-block:not([hidden])')) informationSection.hidden = true;
+
+  const gift = $('#gift');
+  const bankCards = $$('.bank-card');
+  const bankValues = [WEDDING.bank1 || {}, WEDDING.bank2 || {}];
+  bankCards.forEach((card, index) => {
+    const bank = bankValues[index] || {};
+    const number = String(bank.number || '').trim();
+    card.hidden = !number;
+    if (number) {
+      $('.bank-top strong', card).textContent = bank.label || 'BANK';
+      $('.account-number', card).textContent = number;
+      $('.account-name', card).textContent = bank.accountName ? `a.n. ${bank.accountName}` : '';
+      $('.copy-btn', card).dataset.copy = number;
+    }
+  });
+  if (gift && !bankCards.some(card => !card.hidden)) {
+    const giftNav = $('#quickMenu a[href="#gift"]');
+    if (giftNav) giftNav.hidden = true;
+    gift.hidden = true;
+  }
+
+  const audioSource = $('#backgroundMusicSource');
+  if (audioSource && WEDDING.musicFile) {
+    audioSource.src = WEDDING.musicFile;
+    music.load();
+  } else if (!WEDDING.musicFile) {
+    $('#musicToggle').hidden = true;
+  }
+}
+applyWeddingConfig();
+
+// Foto album dibaca dari config.js agar mudah diganti.
+const albumPhotos = Array.isArray(WEDDING.photos) ? WEDDING.photos : [];
 let photoIndex = 0;
 let pageIsTurning = false;
 
@@ -114,7 +208,7 @@ $('#musicToggle').addEventListener('click', async () => {
       $('#musicToggle').classList.add('is-playing');
       showToast('Musik diputar');
     } catch (error) {
-      showToast('Tambahkan file assets/music.mp3 terlebih dahulu');
+      showToast('File musik belum tersedia. Periksa musicFile di config.js dan folder assets.');
     }
   } else {
     music.pause();
@@ -122,6 +216,10 @@ $('#musicToggle').addEventListener('click', async () => {
     $('#musicToggle').classList.remove('is-playing');
     showToast('Musik dijeda');
   }
+});
+
+music.addEventListener('error', () => {
+  showToast('Musik tidak dapat dimuat. Periksa file di folder assets.');
 });
 
 music.addEventListener('ended', () => {
@@ -213,14 +311,15 @@ function icsDate(date) {
 $('#addCalendar').addEventListener('click', () => {
   const start = new Date(WEDDING.date);
   if (Number.isNaN(start.getTime())) return showToast('Tanggal acara belum valid');
-  const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
+  const durationHours = Number(WEDDING.calendarDurationHours) > 0 ? Number(WEDDING.calendarDurationHours) : 4;
+  const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000);
   const stamp = icsDate(new Date());
-  const description = `Undangan pernikahan ${WEDDING.displayNames}. Kami menantikan kehadiran Anda.`;
+  const description = `Undangan ${WEDDING.eventName || 'pernikahan'} ${WEDDING.displayNames}. ${WEDDING.address || ''}`;
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Undangan Vintage//ID',
     'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${Date.now()}@undangan-vintage`,
     `DTSTAMP:${stamp}`, `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`,
-    `SUMMARY:${WEDDING.displayNames} - Akad & Resepsi`,
+    `SUMMARY:${WEDDING.displayNames} - ${WEDDING.eventName || 'Acara'}`,
     `DESCRIPTION:${description.replace(/[,;\\]/g, '\\$&')}`,
     `URL:${window.location.href.split('?')[0]}`, 'END:VEVENT', 'END:VCALENDAR'
   ].join('\r\n');
@@ -292,7 +391,7 @@ $('#rsvpForm').addEventListener('submit', async event => {
   const wish = $('#wishText').value.trim();
   if (!name || !attendance) return showToast('Lengkapi nama dan konfirmasi kehadiran');
   if (!/^62\d{8,14}$/.test(WEDDING.whatsapp)) {
-    return showToast('Atur nomor WhatsApp RSVP di script.js terlebih dahulu');
+    return showToast('Nomor WhatsApp RSVP belum diisi di config.js');
   }
   const submitButton = $('#rsvpForm button[type="submit"]');
   submitButton.disabled = true;
@@ -313,7 +412,7 @@ $('#rsvpForm').addEventListener('submit', async event => {
     if (wish) saveWish(name, wish);
   }
   const message = [
-    `Assalamu'alaikum, saya ingin mengonfirmasi undangan pernikahan ${WEDDING.displayNames}.`,
+    `Assalamu'alaikum, saya ingin mengonfirmasi undangan ${WEDDING.eventName || 'pernikahan'} ${WEDDING.displayNames}.`,
     '', `Nama: ${name}`, `Kehadiran: ${attendance}`, `Jumlah tamu: ${count}`,
     `Ucapan: ${wish || '-'}`, '', 'Terima kasih.'
   ].join('\n');
